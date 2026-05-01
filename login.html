@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Workspace Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'); body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 flex items-center justify-center h-screen">
+
+    <div class="bg-white p-10 rounded-3xl shadow-sm border border-slate-100 w-[400px]">
+        <div class="mb-8 text-center">
+            <div class="h-12 w-12 bg-indigo-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg shadow-indigo-200">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Workspace R9</h1>
+            <p class="text-slate-500 text-sm mt-1">Sign in to your Espace de Travail</p>
+        </div>
+        
+        <div id="errorBox" class="hidden bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4 text-center font-medium border border-red-100">
+            Invalid credentials. Please try again.
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-slate-500 text-xs font-semibold mb-2 uppercase tracking-wide">Email</label>
+                <input type="email" id="email" class="w-full border border-slate-200 bg-slate-50 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all" placeholder="name@univ.edu">
+            </div>
+            <div>
+                <label class="block text-slate-500 text-xs font-semibold mb-2 uppercase tracking-wide">Password</label>
+                <input type="password" id="pass" class="w-full border border-slate-200 bg-slate-50 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all" placeholder="••••••••">
+            </div>
+            <button onclick="handleLogin()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-[0.98] mt-2">
+                Continue to Dashboard
+            </button>
+        </div>
+        
+        <div class="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-400 space-y-1.5 text-center">
+            <p class="font-medium text-slate-500 mb-2">Hackathon Demo Accounts (Pass: 123)</p>
+            <p>Admin: <span class="font-mono text-slate-600">doyen@univ.edu</span></p>
+            <p>Chef 1: <span class="font-mono text-slate-600">chef1@univ.edu</span></p>
+            <p>Chef 2: <span class="font-mono text-slate-600">chef2@univ.edu</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize fake database if it doesn't exist
+        if(!localStorage.getItem('tasks_db')) {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const nextWeek = new Date(today);
+            nextWeek.setDate(nextWeek.getDate() + 7);
+            
+            localStorage.setItem('tasks_db', JSON.stringify([
+                { id: 1, dept: "Chef Département 1", text: "Validate Semester Grades", status: "Pending", deadline: tomorrow.toISOString().split('T')[0] },
+                { id: 2, dept: "Chef Département 1", text: "Update Curriculum Docs", status: "Done", deadline: today.toISOString().split('T')[0] },
+                { id: 3, dept: "Chef Département 2", text: "Approve Faculty Absences", status: "Pending", deadline: nextWeek.toISOString().split('T')[0] },
+                { id: 4, dept: "Chef Département 2", text: "Submit Budget Review", status: "Pending", deadline: tomorrow.toISOString().split('T')[0] }
+            ]));
+        }
+
+        // Initialize chat database with archive and chat type fields if not exists
+        if(!localStorage.getItem('chat_db')) {
+            localStorage.setItem('chat_db', JSON.stringify([
+                { sender: "Doyen", text: "Bienvenue sur le nouveau Workspace R9 !", time: "09:00", timestamp: Date.now() - 86400000, chatType: "groupe", archived: false },
+                { sender: "Chef Département 1", text: "Merci, on est prêts pour le semestre.", time: "09:15", timestamp: Date.now() - 85000000, chatType: "groupe", archived: false }
+            ]));
+        }
+
+        // Initialize documents database if not exists
+        if(!localStorage.getItem('docs_db')) {
+            localStorage.setItem('docs_db', JSON.stringify([
+                { id: 1, name: "Guide_R9_2025.pdf", sender: "Doyen", timestamp: Date.now() - 86400000, size: "1.2 MB" },
+                { id: 2, name: "Budget_Provisoire.xlsx", sender: "Chef Département 1", timestamp: Date.now() - 43200000, size: "845 KB" }
+            ]));
+        }
+
+        // Initialize calendar events if not exists
+        if(!localStorage.getItem('events_db')) {
+            const today = new Date();
+            localStorage.setItem('events_db', JSON.stringify([
+                { id: 1, date: today.toISOString().split('T')[0], title: "Réunion Conseil", type: "important" },
+                { id: 2, date: new Date(today.getTime() + 86400000).toISOString().split('T')[0], title: "Deadline Soumissions", type: "deadline" }
+            ]));
+        }
+
+        const authMap = {
+            "doyen@univ.edu": { role: "Doyen", file: "doyen.html" },
+            "chef1@univ.edu": { role: "Chef Département 1", file: "chef.html" },
+            "chef2@univ.edu": { role: "Chef Département 2", file: "chef.html" }
+        };
+
+        function handleLogin() {
+            const e = document.getElementById('email').value;
+            const p = document.getElementById('pass').value;
+            
+            if(authMap[e] && p === "123") {
+                localStorage.setItem('session', JSON.stringify(authMap[e]));
+                window.location.href = authMap[e].file;
+            } else {
+                document.getElementById('errorBox').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
